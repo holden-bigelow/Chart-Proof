@@ -15,8 +15,15 @@ app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT || 3000);
 
 const PRIMARY_GEMINI_MODEL = process.env.GEMINI_PRIMARY_MODEL || 'gemini-3-flash-preview';
-const AUDITOR_GEMINI_MODEL = process.env.GEMINI_AUDITOR_MODEL || 'gemini-3.1-pro-preview';
+const AUDITOR_GEMINI_MODEL = process.env.GEMINI_AUDITOR_MODEL || 'gemini-3-flash-preview';
 const FALLBACK_GEMINI_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.1-flash-lite';
+
+const MODEL_FAILOVER_POOL = [
+  'gemini-3-flash-preview',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-latest',
+  'gemini-3.1-pro-preview',
+];
 
 const CLINICAL_VARIATION_STYLES = [
   {
@@ -278,12 +285,14 @@ async function generateStructuredJson<T = Record<string, unknown>>(
   thinkingLevel: ThinkingLevel = ThinkingLevel.LOW,
   preferredModel: string = PRIMARY_GEMINI_MODEL
 ): Promise<T> {
-  const attempts: { model: string; level?: ThinkingLevel }[] = [
-    { model: preferredModel, level: thinkingLevel },
-    { model: preferredModel },
-    { model: FALLBACK_GEMINI_MODEL, level: ThinkingLevel.LOW },
-    { model: FALLBACK_GEMINI_MODEL },
-  ];
+  // Spread attempts across distinct model capacity pools so a 503 on one model immediately fails over to another!
+  const uniqueModels = Array.from(
+    new Set([preferredModel, FALLBACK_GEMINI_MODEL, ...MODEL_FAILOVER_POOL])
+  );
+  const attempts: { model: string; level?: ThinkingLevel }[] = uniqueModels.map((model, idx) => ({
+    model,
+    level: idx === 0 && !model.includes('lite') ? thinkingLevel : undefined,
+  }));
   let lastError: unknown;
 
   for (let i = 0; i < attempts.length; i += 1) {
@@ -302,7 +311,7 @@ async function generateStructuredJson<T = Record<string, unknown>>(
           contents,
           config: requestConfig,
         }),
-        level === ThinkingLevel.HIGH ? 60000 : 45000,
+        level === ThinkingLevel.HIGH ? 45000 : 30000,
         `Gemini (${model})`
       );
       const rawText = stripJsonCodeFences(response.text ?? '');
@@ -329,8 +338,8 @@ async function generateStructuredJson<T = Record<string, unknown>>(
       if (!canRetry || i === attempts.length - 1) {
         throw err;
       }
-      const jitterMs = Math.floor(Math.random() * 400);
-      const backoffMs = isThinkingUnsupported ? 150 : 1000 * Math.pow(2, i) + jitterMs;
+      // Fast failover to the next distinct model pool (no long stall on 503!)
+      const backoffMs = parsed.status === 503 || isThinkingUnsupported || isModelNotFound ? 250 : 900;
       await sleep(backoffMs);
     }
   }
@@ -1536,7 +1545,7 @@ NON-NEGOTIABLE RULES:
         typeof p.defensibilityScore === 'number' &&
         typeof p.verdictSummary === 'string' &&
         Array.isArray(p.gaps),
-      ThinkingLevel.HIGH,
+      ThinkingLevel.MEDIUM,
       AUDITOR_GEMINI_MODEL
     );
 

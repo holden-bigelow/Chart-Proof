@@ -148,13 +148,14 @@ export const DoctorReviewWorkspace: React.FC<DoctorReviewWorkspaceProps> = ({
     }
   };
 
-  // Auto-run the Hole Finder once when opening a pending chart
+  // Auto-run the Hole Finder once when opening a pending chart (skip finalized charts to save quota)
   useEffect(() => {
+    if (isFinalized) return;
     if (hasAutoAuditedRef.current === queueItem.id) return;
     hasAutoAuditedRef.current = queueItem.id;
     void runDoctorAudit(queueItem.fullNote);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queueItem.id]);
+  }, [queueItem.id, isFinalized]);
 
   const toggleQuickPick = (gap: DoctorAuditGap, pick: string) => {
     if (isFinalized) return;
