@@ -1055,6 +1055,9 @@ export default function App() {
           if (isDoctorAdmin) {
             setIsDoctorAdmin(false);
             setShowSupplyModal(false);
+            if (activeTab === 'Dr. Queue') {
+              setActiveTab('builder');
+            }
             storageService.saveAuthSession({
               unlocked: true,
               role: 'assistant',
@@ -1091,7 +1094,7 @@ export default function App() {
       )}
 
       <main className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 flex-1">
-        {activeTab === 'Dr. Queue' ? (
+        {activeTab === 'Dr. Queue' && isDoctorAdmin ? (
           <DrQueueView
             queue={drQueue}
             settings={settings}

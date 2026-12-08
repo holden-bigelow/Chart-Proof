@@ -91,18 +91,20 @@ export const TopNavBar: React.FC<TopNavBarProps> = ({
             <span>Assistant Chart</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => onSelectTab('Dr. Queue')}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 tabular-nums ${
-              activeTab === 'Dr. Queue'
-                ? 'bg-[#1E4D42] text-[#F8F6F1] shadow-xs'
-                : 'text-[#1E4D42] hover:bg-[#ECF3F0]'
-            }`}
-          >
-            <ClipboardList className="w-3.5 h-3.5" />
-            <span>Dr Review ({drQueueCount})</span>
-          </button>
+          {isDoctorAdmin && (
+            <button
+              type="button"
+              onClick={() => onSelectTab('Dr. Queue')}
+              className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 tabular-nums ${
+                activeTab === 'Dr. Queue'
+                  ? 'bg-[#1E4D42] text-[#F8F6F1] shadow-xs'
+                  : 'text-[#1E4D42] hover:bg-[#ECF3F0]'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5" />
+              <span>Dr Review ({drQueueCount})</span>
+            </button>
+          )}
         </nav>
 
         {/* Zone 3: Cloud Sync, Admin, Supply & Switch User Controls */}

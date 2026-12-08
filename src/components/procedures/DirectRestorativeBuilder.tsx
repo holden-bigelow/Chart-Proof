@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Trash2, Layers } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import type {
   CompositeMaterialEntry,
   DirectRestorativeData,
@@ -94,20 +94,6 @@ export const DirectRestorativeBuilder: React.FC<DirectRestorativeBuilderProps> =
         layerNote: '',
       },
     ]);
-  };
-
-  const handlePresetThreeComposites = () => {
-    const baseShade = layers[0]?.shade || shadeOptions[0] || 'A2';
-    const nextLayers: CompositeMaterialEntry[] = [0, 1, 2].map((idx) => ({
-      id: `comp-${Date.now()}-${idx}`,
-      composite:
-        idx === 0
-          ? layers[0]?.composite || supplyCloset.composite
-          : compositeOptions[idx] ?? layers[0]?.composite ?? supplyCloset.composite,
-      shade: baseShade,
-      layerNote: '',
-    }));
-    commitLayers(nextLayers);
   };
 
   const handleUpdateLayer = (
@@ -787,17 +773,6 @@ export const DirectRestorativeBuilder: React.FC<DirectRestorativeBuilderProps> =
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                {layers.length === 1 && (
-                  <button
-                    type="button"
-                    onClick={handlePresetThreeComposites}
-                    title="Expand to 3 composite & shade rows"
-                    className="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-[#F2EFE8] border border-[#D4CCBC] text-[#1C2421] rounded-lg flex items-center gap-1 cursor-pointer"
-                  >
-                    <Layers className="w-3 h-3 text-[#1E4D42]" />
-                    <span>3 Composites</span>
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={handleAddCompositeLayer}
