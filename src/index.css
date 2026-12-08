@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+  --font-editorial: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Going.com-Inspired Playful Clinical Studio Tokens */
+  --color-studio-canvas: #FAF8F3;
+  --color-studio-surface: #FFFFFF;
+  --color-studio-subtle: #F3EFE6;
+  --color-studio-border: #EAE4D7;
+  --color-studio-border-strong: #D9D1C1;
+  --color-studio-ink: #17231E;
+  --color-studio-muted: #56645D;
+  --color-studio-pine: #0F6B4E;
+  --color-studio-pine-hover: #0B523B;
+  --color-studio-pine-soft: #E6F5EE;
+  --color-studio-amber: #C46210;
+  --color-studio-amber-soft: #FFF5E8;
+  --color-studio-oxblood: #A62B2B;
+  --color-studio-oxblood-soft: #FEF1F1;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-studio-canvas);
+    color: var(--color-studio-ink);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft floating elevation — ditches harsh nested 1px gray boxes */
+.clinical-sheet {
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 35, 30, 0.06);
+  box-shadow:
+    0 2px 6px rgba(15, 107, 78, 0.04),
+    0 14px 36px -14px rgba(15, 76, 58, 0.11);
+}
+
+.studio-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(23, 35, 30, 0.06);
+  box-shadow:
+    0 1px 3px rgba(15, 76, 58, 0.04),
+    0 8px 24px -12px rgba(15, 76, 58, 0.08);
+}
+
+.going-tile {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.going-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(15, 76, 58, 0.16);
+}

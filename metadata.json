@@ -1,0 +1,6 @@
+{
+  "name": "SmartNote Dental — Chairside Clinical Builder",
+  "description": "Zero-PHI chairside dental clinical note builder for board-defensible documentation, CDT walkout verification, and insurance claim narratives.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
